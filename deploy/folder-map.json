@@ -1,0 +1,62 @@
+{
+  "root": "Spectrum Operational Reports",
+  "root_dashboards": [
+    "spectrum-home.json"
+  ],
+  "folders": [
+    {
+      "title": "Alarms",
+      "dashboards": [
+        "spectrum-alarm-log.json",
+        "spectrum-top-alarms.json",
+        "spectrum-alarm-top-devices.json",
+        "spectrum-alarm-count-trend.json",
+        "spectrum-alarm-activity.json",
+        "spectrum-alarm-mttr.json"
+      ]
+    },
+    {
+      "title": "Availability",
+      "dashboards": [
+        "spectrum-availability.json",
+        "spectrum-availability-bizhours.json",
+        "spectrum-availability-class-vendor.json",
+        "spectrum-outage-log.json"
+      ]
+    },
+    {
+      "title": "Events",
+      "dashboards": [
+        "spectrum-event-log.json"
+      ]
+    },
+    {
+      "title": "Assets & Ports",
+      "dashboards": [
+        "spectrum-current-assets.json",
+        "spectrum-assets-customizable.json",
+        "spectrum-chassis-assets.json",
+        "spectrum-current-ports.json",
+        "spectrum-current-ports-capacity.json",
+        "spectrum-port-assets-customizable.json",
+        "spectrum-change-management.json"
+      ]
+    },
+    {
+      "title": "Services",
+      "dashboards": [
+        "spectrum-service-summary.json",
+        "spectrum-service-availability.json",
+        "spectrum-service-detail.json",
+        "spectrum-customer-detail.json"
+      ]
+    },
+    {
+      "title": "Drill-downs",
+      "dashboards": [
+        "spectrum-device-detail.json",
+        "spectrum-alarm-detail.json"
+      ]
+    }
+  ]
+}

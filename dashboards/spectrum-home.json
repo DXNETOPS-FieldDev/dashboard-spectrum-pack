@@ -1,0 +1,52 @@
+{
+  "id": null,
+  "panels": [
+    {
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "content": "# Operational Reports — Grafana\n\nNetwork operational reports (Availability, Alarm, Asset, Event, Service). All dashboards query the `reporting` MySQL database live and are scoped by the **Global Collection** filter, mirroring the original `:All` / `:Group` report variants.\n\n**Availability:** Device Availability · Outage Log  |  **Alarm:** Alarm Log · Top-N Most Common Alarms · Mean Time to Respond  |  **Asset:** Current Assets",
+        "mode": "markdown"
+      },
+      "title": "",
+      "type": "text"
+    },
+    {
+      "gridPos": {
+        "h": 14,
+        "w": 24,
+        "x": 0,
+        "y": 6
+      },
+      "id": 2,
+      "options": {
+        "maxItems": 30,
+        "showHeadings": false,
+        "showRecentlyViewed": false,
+        "showSearch": true,
+        "showStarred": false,
+        "tags": [
+          "curated-operational-reports"
+        ]
+      },
+      "title": "Operational Report Dashboards",
+      "type": "dashlist"
+    }
+  ],
+  "schemaVersion": 39,
+  "tags": [
+    "curated-operational-reports-home"
+  ],
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "title": "Operational Reports — Home",
+  "uid": "curated-spectrum-home"
+}

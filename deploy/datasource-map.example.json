@@ -1,0 +1,3 @@
+{
+  "${DS_SPECTRUM_MYSQL}": "<your Spectrum Reporting datasource name>"
+}

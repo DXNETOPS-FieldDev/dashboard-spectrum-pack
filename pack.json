@@ -1,0 +1,242 @@
+{
+  "name": "dashboard-spectrum-pack",
+  "title": "Spectrum Operational Reports Pack",
+  "version": "1.0.0",
+  "description": "Operational reports for DX NetOps Spectrum (alarms, availability and outages, events, assets and ports, services), queried live from the Spectrum reporting MySQL database.",
+  "technologies": [
+    "spectrum",
+    "mysql"
+  ],
+  "targets": [
+    "enterprise",
+    "portal"
+  ],
+  "requires": {
+    "grafana": ">=12.0.0",
+    "plugins": [
+      {
+        "id": "mysql",
+        "name": "MySQL",
+        "version": ""
+      }
+    ]
+  },
+  "datasources": [
+    {
+      "input": "DS_SPECTRUM_MYSQL",
+      "type": "mysql",
+      "label": "Spectrum Reporting",
+      "description": "MySQL datasource for the DX NetOps Spectrum reporting database (`reporting`), with read access to its tables.",
+      "url_base_path": ""
+    }
+  ],
+  "dashboards": [
+    {
+      "slug": "spectrum-home",
+      "uid": "curated-spectrum-home",
+      "title": "Operational Reports — Home",
+      "folder": null,
+      "file": "dashboards/spectrum-home.json"
+    },
+    {
+      "slug": "spectrum-alarm-log",
+      "uid": "curated-spectrum-alarm-log",
+      "title": "Alarm Log",
+      "folder": "Alarms",
+      "file": "dashboards/spectrum-alarm-log.json"
+    },
+    {
+      "slug": "spectrum-top-alarms",
+      "uid": "curated-spectrum-top-alarms",
+      "title": "Top-N Most Common Alarms",
+      "folder": "Alarms",
+      "file": "dashboards/spectrum-top-alarms.json"
+    },
+    {
+      "slug": "spectrum-alarm-top-devices",
+      "uid": "curated-spectrum-alarm-top-devices",
+      "title": "Top-N Devices & Models with Most Alarms",
+      "folder": "Alarms",
+      "file": "dashboards/spectrum-alarm-top-devices.json"
+    },
+    {
+      "slug": "spectrum-alarm-count-trend",
+      "uid": "curated-spectrum-alarm-count-trend",
+      "title": "Alarm Count Trend",
+      "folder": "Alarms",
+      "file": "dashboards/spectrum-alarm-count-trend.json"
+    },
+    {
+      "slug": "spectrum-alarm-activity",
+      "uid": "curated-spectrum-alarm-activity",
+      "title": "Alarm Activity by User",
+      "folder": "Alarms",
+      "file": "dashboards/spectrum-alarm-activity.json"
+    },
+    {
+      "slug": "spectrum-alarm-mttr",
+      "uid": "curated-spectrum-alarm-mttr",
+      "title": "Alarm Mean Time to Respond",
+      "folder": "Alarms",
+      "file": "dashboards/spectrum-alarm-mttr.json"
+    },
+    {
+      "slug": "spectrum-availability",
+      "uid": "curated-spectrum-availability",
+      "title": "Device Availability",
+      "folder": "Availability",
+      "file": "dashboards/spectrum-availability.json"
+    },
+    {
+      "slug": "spectrum-availability-bizhours",
+      "uid": "curated-spectrum-avail-bizhours",
+      "title": "Availability (Business Hours)",
+      "folder": "Availability",
+      "file": "dashboards/spectrum-availability-bizhours.json"
+    },
+    {
+      "slug": "spectrum-availability-class-vendor",
+      "uid": "curated-spectrum-avail-class-vendor",
+      "title": "Availability by Class & Vendor",
+      "folder": "Availability",
+      "file": "dashboards/spectrum-availability-class-vendor.json"
+    },
+    {
+      "slug": "spectrum-outage-log",
+      "uid": "curated-spectrum-outage-log",
+      "title": "Outage Log",
+      "folder": "Availability",
+      "file": "dashboards/spectrum-outage-log.json"
+    },
+    {
+      "slug": "spectrum-event-log",
+      "uid": "curated-spectrum-event-log",
+      "title": "Event Log & Top-N Events",
+      "folder": "Events",
+      "file": "dashboards/spectrum-event-log.json"
+    },
+    {
+      "slug": "spectrum-current-assets",
+      "uid": "curated-spectrum-current-assets",
+      "title": "Current Assets",
+      "folder": "Assets & Ports",
+      "file": "dashboards/spectrum-current-assets.json"
+    },
+    {
+      "slug": "spectrum-assets-customizable",
+      "uid": "curated-spectrum-assets-customizable",
+      "title": "Current Assets (Detailed / Customizable)",
+      "folder": "Assets & Ports",
+      "file": "dashboards/spectrum-assets-customizable.json"
+    },
+    {
+      "slug": "spectrum-chassis-assets",
+      "uid": "curated-spectrum-chassis-assets",
+      "title": "Current Chassis-based Assets",
+      "folder": "Assets & Ports",
+      "file": "dashboards/spectrum-chassis-assets.json"
+    },
+    {
+      "slug": "spectrum-current-ports",
+      "uid": "curated-spectrum-current-ports",
+      "title": "Current Ports",
+      "folder": "Assets & Ports",
+      "file": "dashboards/spectrum-current-ports.json"
+    },
+    {
+      "slug": "spectrum-current-ports-capacity",
+      "uid": "curated-spectrum-current-ports-capacity",
+      "title": "Current Ports — Capacity & Idle",
+      "folder": "Assets & Ports",
+      "file": "dashboards/spectrum-current-ports-capacity.json"
+    },
+    {
+      "slug": "spectrum-port-assets-customizable",
+      "uid": "curated-spectrum-port-assets-customizabl",
+      "title": "Current Port Assets (Customizable)",
+      "folder": "Assets & Ports",
+      "file": "dashboards/spectrum-port-assets-customizable.json"
+    },
+    {
+      "slug": "spectrum-change-management",
+      "uid": "curated-spectrum-change-management",
+      "title": "Detailed Change Management",
+      "folder": "Assets & Ports",
+      "file": "dashboards/spectrum-change-management.json"
+    },
+    {
+      "slug": "spectrum-service-summary",
+      "uid": "curated-spectrum-service-summary",
+      "title": "Service Summary & Inventory",
+      "folder": "Services",
+      "file": "dashboards/spectrum-service-summary.json"
+    },
+    {
+      "slug": "spectrum-service-availability",
+      "uid": "curated-spectrum-service-availability",
+      "title": "Service Availability & Health",
+      "folder": "Services",
+      "file": "dashboards/spectrum-service-availability.json"
+    },
+    {
+      "slug": "spectrum-service-detail",
+      "uid": "curated-spectrum-service-detail",
+      "title": "Service Detail",
+      "folder": "Services",
+      "file": "dashboards/spectrum-service-detail.json"
+    },
+    {
+      "slug": "spectrum-customer-detail",
+      "uid": "curated-spectrum-customer-detail",
+      "title": "Customer Detail",
+      "folder": "Services",
+      "file": "dashboards/spectrum-customer-detail.json"
+    },
+    {
+      "slug": "spectrum-device-detail",
+      "uid": "curated-spectrum-device-detail",
+      "title": "Device Detail",
+      "folder": "Drill-downs",
+      "file": "dashboards/spectrum-device-detail.json"
+    },
+    {
+      "slug": "spectrum-alarm-detail",
+      "uid": "curated-spectrum-alarm-detail",
+      "title": "Alarm Detail",
+      "folder": "Drill-downs",
+      "file": "dashboards/spectrum-alarm-detail.json"
+    }
+  ],
+  "source": {
+    "repo": "DXNETOPS-FieldDev/netops-dashboard-studio",
+    "commit": "8f83afe9c97e03c16cdad83dc7894a593805bd68"
+  },
+  "verified_with": {
+    "enterprise": {
+      "date": "2026-11-13",
+      "netops": "25.4.12",
+      "grafana": "12.4.12",
+      "plugins": [
+        {
+          "id": "mysql",
+          "name": "MySQL",
+          "version": "12.4.11"
+        }
+      ],
+      "target": "Enterprise Grafana"
+    },
+    "portal": {
+      "date": "2026-11-13",
+      "netops": "25.4.12",
+      "grafana": "12.4.2",
+      "plugins": [
+        {
+          "id": "mysql",
+          "name": "MySQL",
+          "version": "12.4.2"
+        }
+      ],
+      "target": "NetOps Portal (embedded Grafana)"
+    }
+  }
+}

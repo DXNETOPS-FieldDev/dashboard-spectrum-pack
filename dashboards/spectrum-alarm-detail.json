@@ -1,0 +1,192 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_SPECTRUM_MYSQL",
+      "label": "Spectrum Reporting",
+      "description": "",
+      "type": "datasource",
+      "pluginId": "mysql",
+      "pluginName": "mysql"
+    }
+  ],
+  "__requires": [
+    {
+      "type": "datasource",
+      "id": "mysql",
+      "name": "mysql",
+      "version": ""
+    }
+  ],
+  "uid": "curated-spectrum-alarm-detail",
+  "title": "Alarm Detail",
+  "tags": [
+    "curated-operational-reports",
+    "drilldown"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 0,
+  "time": {
+    "from": "now-90d",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "alarmId",
+        "type": "textbox",
+        "label": "Alarm ID",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      },
+      {
+        "name": "snowHost",
+        "type": "textbox",
+        "label": "ServiceNow Host (optional)",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": [
+          {
+            "text": "",
+            "value": "",
+            "selected": true
+          }
+        ],
+        "description": "Only needed for alarms whose trouble-ticket field holds a bare ticket number. Where Spectrum stored the full ServiceNow URL, the link is built from that and this is ignored. Left empty, those bare-number rows simply get no link."
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "table",
+      "title": "Alarm — the newest one when no Alarm ID is set",
+      "description": "Shows the alarm whose id is in Alarm ID (set for you by the Alarm Log link). With Alarm ID empty it shows the most recently raised alarm, whatever the time range, so the dashboard never opens blank.",
+      "datasource": {
+        "type": "mysql",
+        "uid": "${DS_SPECTRUM_MYSQL}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 6
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Condition"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Critical": {
+                        "color": "red",
+                        "index": 0
+                      },
+                      "Major": {
+                        "color": "orange",
+                        "index": 1
+                      },
+                      "Minor": {
+                        "color": "yellow",
+                        "index": 2
+                      },
+                      "Maintenance": {
+                        "color": "blue",
+                        "index": 3
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Device"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Device detail: ${__value.text}",
+                    "url": "/d/curated-spectrum-device-detail/spectrum-device-detail?var-device=${__value.text}&${__url_time_range}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Ticket No"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open ticket ${__value.text}",
+                    "url": "${__data.fields[\"Ticket URL\"]}",
+                    "targetBlank": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Ticket URL"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "${DS_SPECTRUM_MYSQL}"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT e.entity_name AS `Device`, ac.condition_name AS `Condition`, at.title AS `Alarm Cause`, ai.set_time AS `Set Time`, ai.ack_time AS `Ack Time`, ai.clear_time AS `Clear Time`, NULLIF(ai.clear_user,'') AS `Cleared By`, NULLIF(SUBSTRING_INDEX(ai.set_troubleticket_id,'Ticket Number ',-1),'') AS `Ticket No`, ai.occurrences AS `Occurrences`, ai.alarm_id AS `Alarm ID`, CASE WHEN ai.set_troubleticket_id LIKE '%sys_id%3D%' THEN REPLACE(REPLACE(REPLACE(REPLACE(SUBSTRING_INDEX(ai.set_troubleticket_id,'''>',1),'%3A',':'),'%2F','/'),'%3F','?'),'%3D','=') WHEN NULLIF('$snowHost','') IS NOT NULL THEN CONCAT('https://','$snowHost','/nav_to.do?uri=incident.do?sysparm_query=number=',SUBSTRING_INDEX(ai.set_troubleticket_id,'Ticket Number ',-1)) ELSE NULL END AS `Ticket URL` FROM reporting.alarminfo ai LEFT JOIN reporting.interfacemodel im ON im.model_key=ai.model_key JOIN reporting.entity e ON e.current_model_key=COALESCE(im.device_model_key, ai.model_key) JOIN reporting.alarmcondition ac ON ac.condition_id=ai.condition_id JOIN reporting.alarmtitle at ON at.alarm_title_id=ai.alarm_title_id WHERE ('$alarmId' <> '' AND ai.alarm_id = '$alarmId') OR ('$alarmId' = '' AND ai.alarm_id = (SELECT STRAIGHT_JOIN x.alarm_id FROM reporting.alarminfo x FORCE INDEX (idx_alarminfo_set_time) LEFT JOIN reporting.interfacemodel xim ON xim.model_key=x.model_key JOIN reporting.entity xe ON xe.current_model_key=COALESCE(xim.device_model_key, x.model_key) JOIN reporting.alarmcondition xac ON xac.condition_id=x.condition_id JOIN reporting.alarmtitle xat ON xat.alarm_title_id=x.alarm_title_id ORDER BY x.set_time DESC LIMIT 1)) LIMIT 1"
+        }
+      ]
+    }
+  ],
+  "id": null
+}
