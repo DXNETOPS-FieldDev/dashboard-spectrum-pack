@@ -4,7 +4,7 @@ Operational reports for DX NetOps Spectrum (alarms, availability and outages, ev
 
 > **Generated repository.** This repo is built by [netops-dashboard-factory](https://github.com/DXNETOPS-FieldDev/netops-dashboard-factory) from curated dashboards in netops-dashboard-studio. Do not edit it directly — changes are overwritten on the next release. Open an issue instead.
 
-**Version:** 1.0.0 · **Targets:** enterprise, portal · **Technologies:** spectrum, mysql
+**Version:** 1.0.1 · **Targets:** enterprise, portal · **Technologies:** spectrum, mysql
 
 ## Dashboards
 
@@ -48,15 +48,15 @@ Each dashboard links to its guide in [`docs/`](docs/); the importable JSON is in
 
 | Component | NetOps Portal (embedded Grafana) | Enterprise Grafana |
 |---|---|---|
-| Pack | 1.0.0 | 1.0.0 |
+| Pack | 1.0.1 | 1.0.1 |
 | DX NetOps | 25.4.12 | 25.4.12 |
 | Grafana | 12.4.2 | 12.4.12 |
 | MySQL plugin (`mysql`) | 12.4.2 | 12.4.11 |
 
 Verified:
 
-- **NetOps Portal (embedded Grafana)** (2026-11-13): install, rendering, data, links between dashboards, drill-down to Performance Center, embedded view and re-install.
-- **Enterprise Grafana** (2026-11-13): install with deploy.py, rendering, data, links between dashboards, drill-down to Performance Center and re-install.
+- **NetOps Portal (embedded Grafana)** (2026-12-08): install, rendering, data, links between dashboards, drill-down to Performance Center, embedded view and re-install.
+- **Enterprise Grafana** (2026-12-08): install with deploy.py, rendering, data, links between dashboards, drill-down to Performance Center and re-install.
 
 ## Known limitations
 
@@ -65,9 +65,38 @@ Verified:
 - Device Detail is a drill-down hub. Opened on its own it shows the alphabetically first device.
 - Service Availability & Health ranks outages in health state 1 by default. If your system has none, widen the health-state filter.
 
+## Create the datasource
+
+Do this once per Grafana, before installing. If your Grafana already has a datasource of the right type that reaches the same system, skip it and use that one.
+
+1. Open the Grafana you are installing into: for Enterprise Grafana its own address; for NetOps Portal the embedded Grafana (Performance → Grafana Dashboards).
+2. Go to Connections → Data sources → Add new data source.
+3. Choose the type named below, enter the settings, then Save & test.
+4. The name is yours to choose. The installer picks the only matching datasource, or asks which one.
+
+### Spectrum Reporting (`${DS_SPECTRUM_MYSQL}`)
+
+Type: **MySQL** (built into Grafana).
+
+| Setting | Value |
+|---|---|
+| Host URL | `<spectrum-reporting-host>:3306` |
+| Database name | `reporting` |
+| Username / Password | a database user with `SELECT` on the `reporting` database |
+| TLS / SSL mode | as your database requires |
+
+- This is the Spectrum reporting database, named `reporting`, which is the one the pack's description refers to.
+- A read-only user is enough, and the better choice: the dashboards only read.
+- If your Grafana has more than one MySQL datasource, the installer asks which one to use (`--datasource "<name>"`).
+
 ## Install
 
 Download the latest release zip (or clone this repo), then follow the steps for your target.
+
+**Keep every dashboard's UID unchanged.** Grafana addresses a dashboard by its UID, and every link from one dashboard to another
+(drill-downs included) uses that UID; Grafana has no variable for another dashboard's UID, so a changed UID breaks
+the links. Both installers below keep the UIDs. If you import by hand, leave the UID field on Grafana's import screen
+as it is. Datasources are different: they are chosen per install through the `${DS_*}` inputs.
 
 ### Enterprise Grafana
 
@@ -93,7 +122,7 @@ To run it without questions, set `GRAFANA_URL` and `GRAFANA_SERVICE_ACCOUNT_TOKE
 `GRAFANA_PASSWORD`) first. The folder tree comes from `deploy/folder-map.json`.
 
 Manual alternative: Grafana UI → Dashboards → New → Import → upload a file from `dashboards/`. Grafana
-prompts for each `${DS_*}` input.
+prompts for each `${DS_*}` input. Keep the UID shown on that screen unchanged.
 
 ### NetOps Portal (Grafana on NODE)
 
@@ -118,7 +147,7 @@ deploy/portal/netops-dashboard-util.sh logout
 ```
 
 The installer reads `deploy/folder-map.json` + `dashboards/` and remaps `"${DS_SPECTRUM_MYSQL}"` using your map.
-Map it to your Spectrum Reporting datasource on the Portal's Grafana; if there is none yet, create it there first (Connections → Data sources). Re-running is safe:
+Map it to your Spectrum Reporting datasource on the Portal's Grafana; if there is none yet, create it first (see "Create the datasource" above). Re-running is safe:
 dashboards are updated in place. `dashboard-connection.properties` holds your password; it is git-ignored.
 Edit the existing lines of that file (don't add a second copy of a setting), and don't also export the same
 `PORTAL_*` variables in your shell: the installer then stops with exit code 1 and prints nothing.

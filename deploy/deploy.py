@@ -13,7 +13,14 @@ For scripts, set these instead and it asks nothing:
   SSL_CERT_FILE                  (optional) CA bundle, e.g. behind a TLS-inspecting proxy
 
 Usage:
-  deploy.py [--datasource NAME | --datasource-map FILE] [--pc-url URL] [--check] [--dry-run] [--insecure]
+  deploy.py [--datasource NAME | --datasource-map FILE] [--pc-url URL] [--skip-optional] [--check] [--dry-run] [--insecure]
+
+A pack can have an OPTIONAL datasource (for a product not every customer has). If Grafana has none, a terminal is asked
+whether you have that product: answer no and the dashboards that need it are skipped, the rest install; answer yes and
+you are asked for its address and API key (typed hidden, tested first, stored encrypted by Grafana as a new datasource;
+creating one needs Grafana Admin rights). Unattended: --skip-optional skips without asking, or set <INPUT>_URL and
+<INPUT>_API_KEY (for example DS_APPNETA_URL and DS_APPNETA_API_KEY) to create it. Or map the input to "none" in
+--datasource-map to skip it.
 
 With no datasource option, the one datasource of the right type whose URL fits the pack's
 convention (e.g. ending at /pc/odata4/api) is used. Drill-downs to Performance Center default to
@@ -120,25 +127,36 @@ def _fits(ds, inp):
     return not base or (ds.get("url") or "").rstrip("/").endswith(base)
 
 
-def resolve_datasources(gf, pack, ds_map, single=None):
+def resolve_datasources(gf, pack, ds_map, single=None, skipped=None):
     """Return {input_name: datasource dict} or exit with every problem listed.
     Per input: the map entry, else --datasource (single-input packs), else the one
-    datasource of the right type whose URL fits the pack's convention."""
+    datasource of the right type whose URL fits the pack's convention.
+    An optional input with no datasource is not a problem: it goes into `skipped` ({input_name: "declined" when the
+    map said none, "missing" when Grafana simply has none}) for the caller to offer to create or to skip."""
+    skipped = {} if skipped is None else skipped
     available = gf.call("/api/datasources")
     by_name = {d["name"].lower(): d for d in available}
     by_uid = {d["uid"]: d for d in available}
     resolved, problems = {}, []
-    for inp in pack["datasources"]:
+    # Required inputs first, and a datasource already given to one input is never guessed for another: a base path
+    # such as /api also fits ".../pc/odata4/api", and must not be bound to the wrong product's datasource.
+    for inp in sorted(pack["datasources"], key=lambda i: bool(i.get("optional"))):
         name = inp["input"]
         want = ds_map.get("${" + name + "}", ds_map.get(name))
         if (not want or want.startswith("<")) and single and len(pack["datasources"]) == 1:
             want = single
+        if inp.get("optional") and str(want or "").strip().lower() in ("none", "skip"):
+            skipped[name] = "declined"
+            continue
         if not want or want.startswith("<"):
-            cands = [d for d in available if d["type"] == inp["type"] and _fits(d, inp)]
+            taken = {d["uid"] for d in resolved.values()}
+            cands = [d for d in available if d["type"] == inp["type"] and _fits(d, inp) and d["uid"] not in taken]
             if len(cands) == 1:
                 print(f"AUTO ${{{name}}} -> '{cands[0]['name']}' (only {inp['type']} datasource "
                       f"ending at {inp.get('url_base_path') or '(any URL)'})")
                 resolved[name] = cands[0]
+            elif not cands and inp.get("optional"):
+                skipped[name] = "missing"
             else:
                 problems.append(f"{name}: {len(cands)} matching datasources {[c['name'] for c in cands]}; "
                                 f"choose one with --datasource \"<name>\" ({inp['label']})")
@@ -161,6 +179,86 @@ def resolve_datasources(gf, pack, ds_map, single=None):
         print("Available: " + ", ".join(f"{d['name']} ({d['type']})" for d in available))
         sys.exit(2)
     return resolved
+
+
+def _origin(url):
+    u = urllib.parse.urlparse(url)
+    return f"{u.scheme}://{u.netloc}"
+
+
+def check_key(inp, url, key, insecure=False):
+    """Try the key against the product's own API before anything is created. Returns None when it is accepted,
+    else a plain sentence saying what is wrong."""
+    c = inp["connect"]
+    req = urllib.request.Request(url.rstrip("/") + c["test_path"])
+    req.add_header(c["header"], c.get("prefix", "") + key)
+    req.add_header("Accept", "application/json")
+    ctx = ssl._create_unverified_context() if insecure else None
+    try:
+        with urllib.request.urlopen(req, timeout=30, context=ctx):
+            return None
+    except urllib.error.HTTPError as e:
+        if e.code in (401, 403):
+            return (f"{inp['label']} rejected the key (HTTP {e.code}). Check you copied the whole key, and that it "
+                    f"belongs to a user who can see the data.")
+        return f"{inp['label']} answered HTTP {e.code} at {url.rstrip('/') + c['test_path']}: check the address."
+    except (urllib.error.URLError, OSError) as e:
+        return f"cannot reach {inp['label']} at {url} ({getattr(e, 'reason', e)}): check the address."
+
+
+def create_datasource(gf, inp, url, key, insecure=False):
+    """Create the optional datasource from an address and an API key. Exits with a plain message if the key is bad."""
+    c = inp["connect"]
+    prefix = c.get("prefix", "")
+    key = key.strip()
+    if prefix and key.lower().startswith(prefix.strip().lower() + " "):
+        key = key[len(prefix):].strip()          # they pasted the whole header value
+    problem = check_key(inp, url, key, insecure)
+    if problem:
+        sys.exit(f"ERROR: {problem}\nNothing was installed.")
+    name = inp["label"]
+    existing = {d["name"].lower() for d in gf.call("/api/datasources")}
+    if name.lower() in existing:
+        name += " (pack)"
+    body = {"name": name, "type": inp["type"], "access": "proxy", "url": url.rstrip("/"),
+            "jsonData": {"auth_method": "none", "httpHeaderName1": c["header"], "allowedHosts": [_origin(url)]},
+            "secureJsonData": {"httpHeaderValue1": prefix + key}}
+    try:
+        ds = gf.call("/api/datasources", "POST", body)
+    except urllib.error.HTTPError as e:
+        sys.exit(f"ERROR: could not create the {inp['label']} datasource (HTTP {e.code}). Creating a datasource needs "
+                 f"Grafana Admin rights; use an Admin token or user, or create it yourself (see the README) and run again.")
+    ds = ds.get("datasource", ds)
+    print(f"OK   created datasource '{name}' (key tested, stored encrypted by Grafana)")
+    return ds
+
+
+def offer_optional(gf, inp, args):
+    """An optional datasource is missing. Create it from an API key, or skip the dashboards that need it.
+    Returns the datasource, or None to skip."""
+    name = inp["input"]
+    url, key = os.environ.get(name + "_URL"), os.environ.get(name + "_API_KEY")
+    can_create = bool(inp.get("connect"))
+    if args.skip_optional:
+        return None
+    if args.check or args.dry_run:
+        print(f"NOTE ${{{name}}} ({inp['label']}) is optional and no datasource exists: {inp['optional_note']}")
+        return None
+    if can_create and url and key:
+        return create_datasource(gf, inp, url, key, args.insecure)
+    if sys.stdin.isatty() and can_create:
+        print(f"\n{inp['label']} is optional. {inp['optional_note']}")
+        if input(f"Do you have {inp['label']} and want to connect it now? [y/N] ").strip().lower() in ("y", "yes"):
+            url = input(f"{inp['label']} address (for example {inp['connect']['url_example']}): ").strip()
+            key = getpass.getpass(f"{inp['label']} API key (typed hidden): ").strip()
+            if url and key:
+                return create_datasource(gf, inp, normalize_url(url), key, args.insecure)
+        return None
+    if sys.stdin.isatty():
+        return None
+    print(f"NOTE ${{{name}}} ({inp['label']}) is optional and no datasource exists; no terminal to ask, so it is "
+          f"skipped. Set {name}_URL and {name}_API_KEY to create it.")
+    return None
 
 
 def preflight(gf, pack):
@@ -222,6 +320,8 @@ def main():
     ap.add_argument("--datasource-map", help="JSON: {\"${DS_X}\": \"<datasource name or uid>\"}")
     ap.add_argument("--pc-url", help="Portal base for drill-downs (default: host of the datasource), "
                                      "e.g. https://portal.example.com:8182")
+    ap.add_argument("--skip-optional", action="store_true",
+                    help="skip optional datasources that are missing (and the dashboards that need them) without asking")
     ap.add_argument("--check", action="store_true", help="preflight only; change nothing")
     ap.add_argument("--dry-run", action="store_true", help="print the plan; change nothing")
     ap.add_argument("--insecure", action="store_true", help="skip TLS verification")
@@ -252,7 +352,17 @@ def main():
     gf = find_grafana(url, auth, args.insecure)
     if not preflight(gf, pack):
         sys.exit("Preflight failed.")
-    resolved = resolve_datasources(gf, pack, ds_map, args.datasource)
+    skipped = {}
+    resolved = resolve_datasources(gf, pack, ds_map, args.datasource, skipped)
+    by_input = {d["input"]: d for d in pack["datasources"]}
+    for name, why in list(skipped.items()):
+        ds = offer_optional(gf, by_input[name], args) if why == "missing" else None
+        if ds:
+            resolved[name] = ds
+            del skipped[name]
+        else:
+            print(f"SKIP ${{{name}}} ({by_input[name]['label']}): not connected, so the dashboards that need it are "
+                  f"not installed")
     if not args.pc_url:
         # Drill-downs go to the Performance Center the data comes from: https://<host>/pc/... -> https://<host>
         for ds in resolved.values():
@@ -281,7 +391,16 @@ def main():
         print(f"  Subfolder '{folder['title']}' ({how})")
         jobs += [(f, sub_uid) for f in folder["dashboards"]]
 
-    failures, warned = [], False
+    failures, warned, left_out = [], False, []
+    if skipped:
+        needs = {"${" + n + "}" for n in skipped}
+        for fname, _ in list(jobs):
+            with open(os.path.join(args.dashboards_dir, fname), encoding="utf-8") as f:
+                text = f.read()
+            if any(json.dumps(n)[1:-1] in text for n in needs):
+                jobs.remove((fname, _))
+                left_out.append(fname)
+                print(f"  SKIP {fname} (needs a datasource that is not connected)")
     print(f"\n{'Would deploy' if dry else 'Deploying'} {len(jobs)} dashboards...")
     for fname, folder_uid in jobs:
         d, uses_pc_url = prepare(load_json(os.path.join(args.dashboards_dir, fname)), resolved, args.pc_url)
@@ -302,7 +421,8 @@ def main():
             failures.append(fname)
 
     if not dry:
-        print(f"\n{len(jobs) - len(failures)}/{len(jobs)} dashboards deployed.")
+        print(f"\n{len(jobs) - len(failures)}/{len(jobs)} dashboards deployed."
+              + (f" {len(left_out)} skipped: {', '.join(left_out)}." if left_out else ""))
     if failures:
         sys.exit(1)
 
