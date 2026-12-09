@@ -4,7 +4,7 @@ Operational reports for DX NetOps Spectrum (alarms, availability and outages, ev
 
 > **Generated repository.** This repo is built by [netops-dashboard-factory](https://github.com/DXNETOPS-FieldDev/netops-dashboard-factory) from curated dashboards in netops-dashboard-studio. Do not edit it directly — changes are overwritten on the next release. Open an issue instead.
 
-**Version:** 1.0.1 · **Targets:** enterprise, portal · **Technologies:** spectrum, mysql
+**Version:** 1.0.2 · **Targets:** enterprise, portal · **Technologies:** spectrum, mysql
 
 ## Dashboards
 
@@ -48,7 +48,7 @@ Each dashboard links to its guide in [`docs/`](docs/); the importable JSON is in
 
 | Component | NetOps Portal (embedded Grafana) | Enterprise Grafana |
 |---|---|---|
-| Pack | 1.0.1 | 1.0.1 |
+| Pack | 1.0.2 | 1.0.2 |
 | DX NetOps | 25.4.12 | 25.4.12 |
 | Grafana | 12.4.2 | 12.4.12 |
 | MySQL plugin (`mysql`) | 12.4.2 | 12.4.11 |
@@ -64,6 +64,8 @@ Verified:
 - Alarm Detail opened on its own, with no alarm chosen, shows the most recently raised alarm. Open it from the Alarm Log to see a particular alarm.
 - Device Detail is a drill-down hub. Opened on its own it shows the alphabetically first device.
 - Service Availability & Health ranks outages in health state 1 by default. If your system has none, widen the health-state filter.
+- The six SLA reports of the earlier Operational Reports (SLA Detail, Summary, Status and Inventory, by SLA or by customer) are not in this pack. The tables they read (`sm_slaperiods`, `sm_guaranteeperiods`) are empty unless the Spectrum SLA engine has run, so there was nothing to report on. Service Summary & Inventory and Service Availability & Health cover availability by service and customer instead.
+- Alarm Noise Reduction is not in this pack. It is output of an AIOps / correlation layer, not data in the Spectrum reporting database.
 
 ## Create the datasource
 
