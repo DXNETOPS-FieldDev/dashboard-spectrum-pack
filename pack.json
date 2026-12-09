@@ -1,7 +1,7 @@
 {
   "name": "dashboard-spectrum-pack",
   "title": "Spectrum Operational Reports Pack",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Operational reports for DX NetOps Spectrum (alarms, availability and outages, events, assets and ports, services), queried live from the Spectrum reporting MySQL database.",
   "technologies": [
     "spectrum",

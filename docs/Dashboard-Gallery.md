@@ -7,7 +7,7 @@ Every dashboard in this pack, as it renders. Linked from the table in [`README.m
 
 ![Operational Reports — Home screenshot](screenshots/spectrum-home.png)
 
-`curated-spectrum-home` · folder *Spectrum Operational Reports* · [dashboard JSON](../dashboards/spectrum-home.json) · [guide](spectrum-home.md)
+`curated-spectrum-home` · folder *Spectrum Operational Reports (Pack)* · [dashboard JSON](../dashboards/spectrum-home.json) · [guide](spectrum-home.md)
 
 ---
 
