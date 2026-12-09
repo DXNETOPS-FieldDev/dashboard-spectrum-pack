@@ -21,7 +21,8 @@
   "title": "Device Detail",
   "tags": [
     "curated-operational-reports",
-    "drilldown"
+    "drilldown",
+    "dashboard-spectrum-pack"
   ],
   "timezone": "browser",
   "schemaVersion": 39,

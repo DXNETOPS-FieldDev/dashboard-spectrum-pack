@@ -22,7 +22,8 @@
   "tags": [
     "curated-operational-reports",
     "availability",
-    "outage-log"
+    "outage-log",
+    "dashboard-spectrum-pack"
   ],
   "timezone": "browser",
   "schemaVersion": 39,

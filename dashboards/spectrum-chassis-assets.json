@@ -21,7 +21,8 @@
   "title": "Current Chassis-based Assets",
   "tags": [
     "curated-operational-reports",
-    "asset"
+    "asset",
+    "dashboard-spectrum-pack"
   ],
   "timezone": "browser",
   "schemaVersion": 39,

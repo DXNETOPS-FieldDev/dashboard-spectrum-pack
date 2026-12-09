@@ -21,7 +21,8 @@
   "title": "Device Availability",
   "tags": [
     "curated-operational-reports",
-    "availability"
+    "availability",
+    "dashboard-spectrum-pack"
   ],
   "timezone": "browser",
   "schemaVersion": 39,

@@ -21,7 +21,8 @@
   "title": "Top-N Devices & Models with Most Alarms",
   "tags": [
     "curated-operational-reports",
-    "alarm"
+    "alarm",
+    "dashboard-spectrum-pack"
   ],
   "timezone": "browser",
   "schemaVersion": 39,

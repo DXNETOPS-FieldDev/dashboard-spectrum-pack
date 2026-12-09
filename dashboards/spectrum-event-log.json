@@ -21,7 +21,8 @@
   "title": "Event Log & Top-N Events",
   "tags": [
     "curated-operational-reports",
-    "event"
+    "event",
+    "dashboard-spectrum-pack"
   ],
   "timezone": "browser",
   "schemaVersion": 39,

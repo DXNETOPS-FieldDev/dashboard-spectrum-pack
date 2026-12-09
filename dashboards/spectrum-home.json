@@ -40,7 +40,8 @@
   ],
   "schemaVersion": 39,
   "tags": [
-    "curated-operational-reports-home"
+    "curated-operational-reports-home",
+    "dashboard-spectrum-pack"
   ],
   "time": {
     "from": "now-30d",

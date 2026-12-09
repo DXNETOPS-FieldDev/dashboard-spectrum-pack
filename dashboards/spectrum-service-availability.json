@@ -21,7 +21,8 @@
   "title": "Service Availability & Health",
   "tags": [
     "curated-operational-reports",
-    "service"
+    "service",
+    "dashboard-spectrum-pack"
   ],
   "timezone": "browser",
   "schemaVersion": 39,

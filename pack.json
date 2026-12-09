@@ -1,7 +1,7 @@
 {
   "name": "dashboard-spectrum-pack",
   "title": "Spectrum Operational Reports Pack",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Operational reports for DX NetOps Spectrum (alarms, availability and outages, events, assets and ports, services), queried live from the Spectrum reporting MySQL database.",
   "technologies": [
     "spectrum",
@@ -213,7 +213,7 @@
   },
   "verified_with": {
     "enterprise": {
-      "date": "2026-12-08",
+      "date": "2026-12-09",
       "netops": "25.4.12",
       "grafana": "12.4.12",
       "plugins": [
@@ -226,7 +226,7 @@
       "target": "Enterprise Grafana"
     },
     "portal": {
-      "date": "2026-12-08",
+      "date": "2026-12-09",
       "netops": "25.4.12",
       "grafana": "12.4.2",
       "plugins": [

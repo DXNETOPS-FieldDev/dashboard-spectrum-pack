@@ -21,7 +21,8 @@
   "title": "Availability by Class & Vendor",
   "tags": [
     "curated-operational-reports",
-    "availability"
+    "availability",
+    "dashboard-spectrum-pack"
   ],
   "timezone": "browser",
   "schemaVersion": 39,

@@ -21,7 +21,8 @@
   "title": "Service Summary & Inventory",
   "tags": [
     "curated-operational-reports",
-    "service"
+    "service",
+    "dashboard-spectrum-pack"
   ],
   "timezone": "browser",
   "schemaVersion": 39,
